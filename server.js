@@ -1,17 +1,18 @@
+require('dotenv').config();
+console.log(process.env.MONGO_URI);
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-mongoose.connect(
-  'mongodb://localhost:27017/sakshi'
-)
-.then(() => console.log('MongoDB Connected'))
-.catch((err) => console.log(err));
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB Atlas Connected'))
+  .catch((err) => console.log(err));
 
 
 
@@ -101,7 +102,11 @@ app.delete('/products/:id', async (req, res) => {
 
 });
 
-
+app.get('/', (req, res) => {
+  res.json({
+    message: 'Sakshi Krafts Backend Running 🚀'
+  });
+});
 
 
 app.listen(3000, () => {
