@@ -10,6 +10,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
+
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB Atlas Connected'))
   .catch((err) => console.log(err));
