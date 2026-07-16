@@ -3,6 +3,9 @@ console.log(process.env.MONGO_URI);
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const verifyToken = require('./middleware/auth');
+
 
 
 const app = express();
@@ -34,6 +37,130 @@ const Product = mongoose.model('Product', {
 
 
 
+
+const Category = mongoose.model('Category', {
+
+  name: String , image:String
+
+});
+app.get('/categories', async (req, res) => {
+
+  const categories = await Category.find();
+
+  res.json(categories);
+
+});
+app.post('/categories', verifyToken, async (req, res) => {
+
+  const category = await Category.create(
+
+    req.body
+
+  );
+
+  res.json(category);
+
+});
+app.put('/categories/:id', verifyToken, async (req, res) => {
+
+  const updatedCategory =
+
+    await Category.findByIdAndUpdate(
+
+      req.params.id,
+
+      req.body,
+
+      {
+
+        new: true
+
+      }
+
+    );
+
+  res.json(updatedCategory);
+
+});
+app.delete('/categories/:id', verifyToken, async (req, res) => {
+
+  await Category.findByIdAndDelete(
+
+    req.params.id
+
+  );
+
+  res.json({
+
+    message: 'Category Deleted'
+
+  });
+
+});
+
+
+
+
+app.post('/login', (req, res) => {
+
+  const { email, password } = req.body;
+
+  if (
+
+    email !== process.env.ADMIN_EMAIL ||
+
+    password !== process.env.ADMIN_PASSWORD
+
+  ) {
+
+    return res.status(401).json({
+
+      message: 'Invalid Email or Password'
+
+    });
+
+  }
+
+  const token = jwt.sign(
+
+    {
+
+      email
+
+    },
+
+    process.env.JWT_SECRET,
+
+    {
+
+      expiresIn: '1d'
+
+    }
+
+  );
+
+  res.json({
+
+    message: 'Login Successful',
+
+    token
+
+  });
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
 app.get('/products', async (req, res) => {
 
   const products = await Product.find();
@@ -58,7 +185,8 @@ app.get('/products/:id', async (req, res) => {
 
 
 
-app.post('/products', async (req, res) => {
+app.post('/products', verifyToken,
+ async (req, res) => {
 
   const product = await Product.create(
     req.body
@@ -71,7 +199,8 @@ app.post('/products', async (req, res) => {
 
 
 
-app.put('/products/:id', async (req, res) => {
+app.put('/products/:id', verifyToken,
+ async (req, res) => {
 
   const updatedProduct =
     await Product.findByIdAndUpdate(
@@ -92,7 +221,7 @@ app.put('/products/:id', async (req, res) => {
 
 
 
-app.delete('/products/:id', async (req, res) => {
+app.delete('/products/:id', verifyToken, async (req, res) => {
 
   await Product.findByIdAndDelete(
     req.params.id
