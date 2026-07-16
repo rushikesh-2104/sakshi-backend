@@ -16,7 +16,7 @@ app.use(cors(
     'http://localhost:4200',
     'https://sakshi-krafts.vercel.app'
   ],
-  credentials: true
+  credentials:true
 }
 ));
 app.use(express.json());
