@@ -10,7 +10,15 @@ const verifyToken = require('./middleware/auth');
 
 const app = express();
 
-app.use(cors());
+app.use(cors(
+  {
+  origin: [
+    'http://localhost:4200',
+    'https://sakshi-krafts.vercel.app'
+  ],
+  credentials: true
+}
+));
 app.use(express.json());
 
 console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
