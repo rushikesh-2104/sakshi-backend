@@ -1,8 +1,15 @@
 require('dotenv').config();
+
+const multer = require('multer');
+const cloudinary = require('./config/cloudinary');
+const streamifier = require('streamifier');
+
 console.log(process.env.MONGO_URI);
+
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+
 const jwt = require('jsonwebtoken');
 const verifyToken = require('./middleware/authm');
 
@@ -50,6 +57,36 @@ const Product = mongoose.model('Product', {
 
 });
 
+
+const storage = multer.memoryStorage();
+
+const upload = multer({
+
+  storage,
+
+  limits: {
+
+    fileSize: 5 * 1024 * 1024
+
+  },
+
+  fileFilter(req, file, cb) {
+
+    if (file.mimetype.startsWith('image/')) {
+
+      cb(null, true);
+
+    }
+
+    else {
+
+      cb(new Error('Only image files are allowed'));
+
+    }
+
+  }
+
+});
 
 
 
@@ -164,6 +201,77 @@ app.post('/login', (req, res) => {
 
 });
 
+
+app.post(
+  '/upload/product',
+  verifyToken,
+  upload.single('image'),
+  async (req, res) => {
+
+    try {
+
+      if (!req.file) {
+
+        return res.status(400).json({
+
+          message: 'Please select an image'
+
+        });
+
+      }
+
+      const stream = cloudinary.uploader.upload_stream(
+
+        {
+
+          folder: 'sakshikrafts/products'
+
+        },
+
+        (error, result) => {
+
+          if (error) {
+
+            console.log(error);
+
+            return res.status(500).json({
+
+              message: 'Cloudinary Upload Failed'
+
+            });
+
+          }
+
+          res.json({
+
+            url: result.secure_url
+
+          });
+
+        }
+
+      );
+
+      streamifier
+        .createReadStream(req.file.buffer)
+        .pipe(stream);
+
+    }
+
+    catch (err) {
+
+      console.log(err);
+
+      res.status(500).json({
+
+        message: 'Upload Failed'
+
+      });
+
+    }
+
+  }
+);
 
 
 
