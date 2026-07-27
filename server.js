@@ -95,6 +95,147 @@ const Category = mongoose.model('Category', {
   name: String , image:String
 
 });
+
+const Promotion = mongoose.model('Promotion', {
+
+  image: String,
+
+  redirectUrl: {
+    type: String,
+    default: '/products'
+  },
+
+  startDate: Date,
+
+  endDate: Date
+
+});
+app.get('/promotion', async (req, res) => {
+
+  const promotion = await Promotion.findOne();
+
+  res.json(promotion);
+
+});
+app.post('/promotion', verifyToken, async (req, res) => {
+
+  await Promotion.deleteMany();
+
+  const promotion = await Promotion.create(req.body);
+
+  res.json(promotion);
+
+});
+app.put('/promotion/:id', verifyToken, async (req, res) => {
+
+  const promotion = await Promotion.findByIdAndUpdate(
+
+    req.params.id,
+
+    req.body,
+
+    {
+      new: true
+    }
+
+  );
+
+  res.json(promotion);
+
+});
+app.delete('/promotion/:id', verifyToken, async (req, res) => {
+
+  await Promotion.findByIdAndDelete(req.params.id);
+
+  res.json({
+
+    message: 'Promotion Deleted'
+
+  });
+
+});
+
+app.post(
+  '/upload/promotion',
+  verifyToken,
+  upload.single('image'),
+  async (req, res) => {
+
+    try {
+
+      if (!req.file) {
+
+        return res.status(400).json({
+
+          message: 'Please select an image'
+
+        });
+
+      }
+
+      const stream = cloudinary.uploader.upload_stream(
+
+        {
+
+          folder: 'sakshikrafts/promotions'
+
+        },
+
+        (error, result) => {
+
+          if (error) {
+
+            console.log(error);
+
+            return res.status(500).json({
+
+              message: 'Cloudinary Upload Failed'
+
+            });
+
+          }
+
+          res.json({
+
+            url: result.secure_url
+
+          });
+
+        }
+
+      );
+
+      streamifier
+        .createReadStream(req.file.buffer)
+        .pipe(stream);
+
+    }
+
+    catch (err) {
+
+      console.log(err);
+
+      res.status(500).json({
+
+        message: 'Upload Failed'
+
+      });
+
+    }
+
+  }
+);
+
+
+
+
+
+
+
+
+
+
+
 app.get('/categories', async (req, res) => {
 
   const categories = await Category.find();
