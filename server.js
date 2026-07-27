@@ -96,135 +96,135 @@ const Category = mongoose.model('Category', {
 
 });
 
-const Promotion = mongoose.model('Promotion', {
+// const Promotion = mongoose.model('Promotion', {
 
-  image: String,
+//   image: String,
 
-  redirectUrl: {
-    type: String,
-    default: '/products'
-  },
+//   redirectUrl: {
+//     type: String,
+//     default: '/products'
+//   },
 
-  startDate: Date,
+//   startDate: Date,
 
-  endDate: Date
+//   endDate: Date
 
-});
-app.get('/promotion', async (req, res) => {
+// });
+// app.get('/promotion', async (req, res) => {
 
-  const promotion = await Promotion.findOne();
+//   const promotion = await Promotion.findOne();
 
-  res.json(promotion);
+//   res.json(promotion);
 
-});
-app.post('/promotion', verifyToken, async (req, res) => {
+// });
+// app.post('/promotion', verifyToken, async (req, res) => {
 
-  await Promotion.deleteMany();
+//   await Promotion.deleteMany();
 
-  const promotion = await Promotion.create(req.body);
+//   const promotion = await Promotion.create(req.body);
 
-  res.json(promotion);
+//   res.json(promotion);
 
-});
-app.put('/promotion/:id', verifyToken, async (req, res) => {
+// });
+// app.put('/promotion/:id', verifyToken, async (req, res) => {
 
-  const promotion = await Promotion.findByIdAndUpdate(
+//   const promotion = await Promotion.findByIdAndUpdate(
 
-    req.params.id,
+//     req.params.id,
 
-    req.body,
+//     req.body,
 
-    {
-      new: true
-    }
+//     {
+//       new: true
+//     }
 
-  );
+//   );
 
-  res.json(promotion);
+//   res.json(promotion);
 
-});
-app.delete('/promotion/:id', verifyToken, async (req, res) => {
+// });
+// app.delete('/promotion/:id', verifyToken, async (req, res) => {
 
-  await Promotion.findByIdAndDelete(req.params.id);
+//   await Promotion.findByIdAndDelete(req.params.id);
 
-  res.json({
+//   res.json({
 
-    message: 'Promotion Deleted'
+//     message: 'Promotion Deleted'
 
-  });
+//   });
 
-});
+// });
 
-app.post(
-  '/upload/promotion',
-  verifyToken,
-  upload.single('image'),
-  async (req, res) => {
+// app.post(
+//   '/upload/promotion',
+//   verifyToken,
+//   upload.single('image'),
+//   async (req, res) => {
 
-    try {
+//     try {
 
-      if (!req.file) {
+//       if (!req.file) {
 
-        return res.status(400).json({
+//         return res.status(400).json({
 
-          message: 'Please select an image'
+//           message: 'Please select an image'
 
-        });
+//         });
 
-      }
+//       }
 
-      const stream = cloudinary.uploader.upload_stream(
+//       const stream = cloudinary.uploader.upload_stream(
 
-        {
+//         {
 
-          folder: 'sakshikrafts/promotions'
+//           folder: 'sakshikrafts/promotions'
 
-        },
+//         },
 
-        (error, result) => {
+//         (error, result) => {
 
-          if (error) {
+//           if (error) {
 
-            console.log(error);
+//             console.log(error);
 
-            return res.status(500).json({
+//             return res.status(500).json({
 
-              message: 'Cloudinary Upload Failed'
+//               message: 'Cloudinary Upload Failed'
 
-            });
+//             });
 
-          }
+//           }
 
-          res.json({
+//           res.json({
 
-            url: result.secure_url
+//             url: result.secure_url
 
-          });
+//           });
 
-        }
+//         }
 
-      );
+//       );
 
-      streamifier
-        .createReadStream(req.file.buffer)
-        .pipe(stream);
+//       streamifier
+//         .createReadStream(req.file.buffer)
+//         .pipe(stream);
 
-    }
+//     }
 
-    catch (err) {
+//     catch (err) {
 
-      console.log(err);
+//       console.log(err);
 
-      res.status(500).json({
+//       res.status(500).json({
 
-        message: 'Upload Failed'
+//         message: 'Upload Failed'
 
-      });
+//       });
 
-    }
+//     }
 
-  }
-);
+//   }
+// );
 
 
 
