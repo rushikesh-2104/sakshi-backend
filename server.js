@@ -4,8 +4,7 @@ const multer = require('multer');
 const cloudinary = require('./config/cloudinary');
 const streamifier = require('streamifier');
 
-console.log(process.env.MONGO_URI);
-
+console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -96,135 +95,151 @@ const Category = mongoose.model('Category', {
 
 });
 
-// const Promotion = mongoose.model('Promotion', {
+const Promotion = mongoose.model('Promotion', {
 
-//   image: String,
+  image: String,
 
-//   redirectUrl: {
-//     type: String,
-//     default: '/products'
-//   },
+  redirectUrl: {
+    type: String,
+    default: '/products'
+  },
 
-//   startDate: Date,
+  startDate: Date,
 
-//   endDate: Date
+  endDate: Date
 
-// });
-// app.get('/promotion', async (req, res) => {
+});
+app.get('/promotion', async (req, res) => {
 
-//   const promotion = await Promotion.findOne();
+  try {
 
-//   res.json(promotion);
+    const promotion = await Promotion.findOne();
 
-// });
-// app.post('/promotion', verifyToken, async (req, res) => {
+    res.json(promotion);
 
-//   await Promotion.deleteMany();
+  }
 
-//   const promotion = await Promotion.create(req.body);
+  catch(err){
 
-//   res.json(promotion);
+    console.log(err);
 
-// });
-// app.put('/promotion/:id', verifyToken, async (req, res) => {
+    res.status(500).json({
 
-//   const promotion = await Promotion.findByIdAndUpdate(
+      message:'Something went wrong'
 
-//     req.params.id,
+    });
 
-//     req.body,
+  }
 
-//     {
-//       new: true
-//     }
+});
+app.post('/promotion', verifyToken, async (req, res) => {
 
-//   );
+  await Promotion.deleteMany({});
 
-//   res.json(promotion);
+  const promotion = await Promotion.create(req.body);
 
-// });
-// app.delete('/promotion/:id', verifyToken, async (req, res) => {
+  res.json(promotion);
 
-//   await Promotion.findByIdAndDelete(req.params.id);
+});
+app.put('/promotion/:id', verifyToken, async (req, res) => {
 
-//   res.json({
+  const promotion = await Promotion.findByIdAndUpdate(
 
-//     message: 'Promotion Deleted'
+    req.params.id,
 
-//   });
+    req.body,
 
-// });
+    {
+      new: true
+    }
 
-// app.post(
-//   '/upload/promotion',
-//   verifyToken,
-//   upload.single('image'),
-//   async (req, res) => {
+  );
 
-//     try {
+  res.json(promotion);
 
-//       if (!req.file) {
+});
+app.delete('/promotion/:id', verifyToken, async (req, res) => {
 
-//         return res.status(400).json({
+  await Promotion.findByIdAndDelete(req.params.id);
 
-//           message: 'Please select an image'
+  res.json({
 
-//         });
+    message: 'Promotion Deleted'
 
-//       }
+  });
 
-//       const stream = cloudinary.uploader.upload_stream(
+});
 
-//         {
+app.post(
+  '/upload/promotion',
+  verifyToken,
+  upload.single('image'),
+  async (req, res) => {
 
-//           folder: 'sakshikrafts/promotions'
+    try {
 
-//         },
+      if (!req.file) {
 
-//         (error, result) => {
+        return res.status(400).json({
 
-//           if (error) {
+          message: 'Please select an image'
 
-//             console.log(error);
+        });
 
-//             return res.status(500).json({
+      }
 
-//               message: 'Cloudinary Upload Failed'
+      const stream = cloudinary.uploader.upload_stream(
 
-//             });
+        {
 
-//           }
+          folder: 'sakshikrafts/promotions'
 
-//           res.json({
+        },
 
-//             url: result.secure_url
+        (error, result) => {
 
-//           });
+          if (error) {
 
-//         }
+            console.log(error);
 
-//       );
+            return res.status(500).json({
 
-//       streamifier
-//         .createReadStream(req.file.buffer)
-//         .pipe(stream);
+              message: 'Cloudinary Upload Failed'
 
-//     }
+            });
 
-//     catch (err) {
+          }
 
-//       console.log(err);
+          res.json({
 
-//       res.status(500).json({
+            url: result.secure_url
 
-//         message: 'Upload Failed'
+          });
 
-//       });
+        }
 
-//     }
+      );
 
-//   }
-// );
+      streamifier
+        .createReadStream(req.file.buffer)
+        .pipe(stream);
+
+    }
+
+    catch (err) {
+
+      console.log(err);
+
+      res.status(500).json({
+
+        message: 'Upload Failed'
+
+      });
+
+    }
+
+  }
+);
 
 
 
@@ -426,11 +441,13 @@ app.post(
 
 
 app.get('/products', async (req, res) => {
-
-  const products = await Product.find();
-
-  res.json(products);
-
+  try {
+    const products = await Product.find();
+    res.json(products);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: 'Server Error' });
+  }
 });
 
 
