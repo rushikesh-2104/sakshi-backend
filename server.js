@@ -88,6 +88,198 @@ const upload = multer({
 });
 
 
+const Offer = mongoose.model("Offer", {
+
+  title: {
+
+    type: String,
+
+    required: true
+
+  },
+
+  discount: {
+
+    type: Number,
+
+    required: true
+
+  },
+
+  startDate: {
+
+    type: Date,
+
+    required: true
+
+  },
+
+  endDate: {
+
+    type: Date,
+
+    required: true
+
+  },
+
+  active: {
+
+    type: Boolean,
+
+    default: true
+
+  }
+
+});
+
+app.get("/offer", async (req, res) => {
+
+  try {
+
+    const offer = await Offer.findOne({ active: true });
+
+    res.json(offer);
+
+  }
+
+  catch (err) {
+
+    res.status(500).json({
+      message: err.message
+    });
+
+  }
+
+});
+app.post("/offer", verifyToken, async (req, res) => {
+
+  try {
+
+    if (req.body.discount <= 0 || req.body.discount > 100) {
+
+      return res.status(400).json({
+
+        message: "Invalid Discount"
+
+      });
+
+    }
+
+    await Offer.deleteMany({});
+
+    const offer = await Offer.create(req.body);
+
+    res.status(201).json(offer);
+
+  }
+
+  catch (err) {
+
+    res.status(500).json({
+
+      message: err.message
+
+    });
+
+  }
+
+});
+app.put("/offer/:id", verifyToken, async (req, res) => {
+
+  try {
+
+    if (req.body.discount <= 0 || req.body.discount > 100) {
+
+      return res.status(400).json({
+
+        message: "Invalid Discount"
+
+      });
+
+    }
+
+    const offer = await Offer.findByIdAndUpdate(
+
+      req.params.id,
+
+      req.body,
+
+      {
+
+        new: true
+
+      }
+
+    );
+    if (!offer) {
+
+  return res.status(404).json({
+
+    message: "Offer not found"
+
+  });
+
+}
+
+
+    res.json(offer);
+
+  }
+
+  catch (err) {
+
+    res.status(500).json({
+
+      message: err.message
+
+    });
+
+  }
+
+});
+app.delete("/offer/:id", verifyToken, async (req, res) => {
+
+  try {
+
+    const offer = await Offer.findByIdAndDelete(req.params.id);
+
+    if (!offer) {
+
+      return res.status(404).json({
+
+        message: "Offer not found"
+
+      });
+
+    }
+
+    res.json({
+
+      message: "Offer deleted successfully"
+
+    });
+
+  }
+
+  catch (err) {
+
+    res.status(500).json({
+
+      message: err.message
+
+    });
+
+  }
+
+});
+
+
+
+
+
+
+
+
 
 const Category = mongoose.model('Category', {
 
