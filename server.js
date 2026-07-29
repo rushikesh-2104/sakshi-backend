@@ -132,11 +132,113 @@ const Offer = mongoose.model("Offer", {
 
 });
 
+
+const Category = mongoose.model('Category', {
+
+  name: String , image:String
+
+});
+
+const Promotion = mongoose.model('Promotion', {
+
+  image: String,
+
+  redirectUrl: {
+    type: String,
+    default: '/products'
+  },
+
+  startDate: Date,
+
+  endDate: Date
+
+});
+
+app.get('/dashboard', async (req, res) => {
+
+  try {
+
+    const totalProducts = await Product.countDocuments();
+
+    const totalCategories = await Category.countDocuments();
+
+    const today = new Date();
+
+const offer = await Offer.findOne({
+  active: true,
+  startDate: { $lte: today },
+  endDate: { $gte: today }
+});
+
+    
+
+    const promotion = await Promotion.findOne({
+
+      startDate: { $lte: today },
+
+      endDate: { $gte: today }
+
+    });
+
+    res.json({
+
+      totalProducts,
+
+      totalCategories,
+
+      offer: offer
+        ? {
+            active: true,
+            title: offer.title,
+            discount: offer.discount
+          }
+        : {
+            active: false
+          },
+
+      promotion: promotion
+        ? {
+            active: true,
+            image: promotion.image,
+            endDate: promotion.endDate
+          }
+        : {
+            active: false
+          }
+
+    });
+
+  }
+
+  catch (err) {
+
+    console.log(err);
+
+    res.status(500).json({
+
+      message: 'Dashboard Error'
+
+    });
+
+  }
+
+});
+
+
+
+
+
+
 app.get("/offer", async (req, res) => {
 
   try {
 
-    const offer = await Offer.findOne({ active: true });
+    const today = new Date();
+    const offer = await Offer.findOne({
+  active: true,
+  startDate: { $lte: today },
+  endDate: { $gte: today }
+});
 
     res.json(offer);
 
@@ -279,28 +381,6 @@ app.delete("/offer/:id", verifyToken, async (req, res) => {
 
 
 
-
-
-const Category = mongoose.model('Category', {
-
-  name: String , image:String
-
-});
-
-const Promotion = mongoose.model('Promotion', {
-
-  image: String,
-
-  redirectUrl: {
-    type: String,
-    default: '/products'
-  },
-
-  startDate: Date,
-
-  endDate: Date
-
-});
 app.get('/promotion', async (req, res) => {
 
   try {
